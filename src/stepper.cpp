@@ -16,7 +16,7 @@ static const uint8_t SEQUENCE[8] = {
     0b1001,  // step 7: IN4+IN1
 };
 
-static int      _stepIndex = 0;
+static int      _stepIndex = 7;  // wraps to 0 on first stepperStep() call
 static uint32_t _stepCount = 0;
 
 static void applyPattern(uint8_t pattern) {
@@ -47,6 +47,7 @@ void stepperStop() {
 
 void stepperResetCount() {
     _stepCount = 0;
+    _stepIndex = 7;
 }
 
 uint32_t stepperGetCount() {
@@ -58,5 +59,6 @@ int stepperSequenceLength() {
 }
 
 uint8_t stepperSequencePattern(int index) {
+    if (index < 0 || index >= 8) return 0;
     return SEQUENCE[index];
 }
