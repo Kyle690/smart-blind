@@ -42,6 +42,7 @@ void buttonUpdate() {
 
         case BS_PRESSED:
             if (!pressed) {
+                _pressStart = 0;
                 _event = BTN_SHORT;
                 _state = BS_IDLE;
             } else if (now - _pressStart >= LONG_PRESS_MS) {
@@ -52,6 +53,7 @@ void buttonUpdate() {
 
         case BS_LONG_HELD:
             if (!pressed) {
+                _pressStart = 0;
                 _state = BS_IDLE;
             }
             break;
