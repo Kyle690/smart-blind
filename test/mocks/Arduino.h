@@ -13,6 +13,7 @@ inline int      digitalRead(int)       { return _mock_pin_state; }
 inline void     pinMode(int, int)      {}
 
 #define OUTPUT       1
+#define INPUT        0
 #define INPUT_PULLUP 2
 #define HIGH         1
 #define LOW          0
