@@ -99,4 +99,5 @@ bool calibrationIsCalibrated() {
 void calibrationTestReset() {
     _state      = CAL_IDLE;
     _calibrated = false;
+    stepperResetCount();
 }
