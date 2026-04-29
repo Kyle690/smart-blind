@@ -1,8 +1,16 @@
 #include <Arduino.h>
+#include "stepper.h"
+#include "button.h"
+#include "led.h"
+#include "calibration.h"
+
 void setup() {
-// write your initialization code here
+    stepperInit();
+    buttonInit();
+    ledInit();
+    calibrationInit();
 }
 
 void loop() {
-// write your code here
+    calibrationUpdate();
 }
