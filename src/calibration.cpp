@@ -39,6 +39,14 @@ void calibrationInit() {
     _calibrated    = (saved > 0);
     _state         = CAL_IDLE;
     ledSetMode(_calibrated ? LED_OFF : LED_SLOW_BLINK);
+#ifndef NATIVE
+    if (_calibrated) {
+        Serial.print("[CAL] Calibrated, total steps: ");
+        Serial.println(saved);
+    } else {
+        Serial.println("[CAL] Not calibrated");
+    }
+#endif
 }
 
 void calibrationHandleEvent(ButtonEvent event) {
@@ -48,6 +56,9 @@ void calibrationHandleEvent(ButtonEvent event) {
                 _state = CAL_WAIT;
                 stepperResetCount();
                 ledSetMode(LED_FAST_BLINK);
+#ifndef NATIVE
+                Serial.println("[CAL] Entered calibration mode — set blind to CLOSED then short-press");
+#endif
             }
             break;
 
@@ -55,22 +66,36 @@ void calibrationHandleEvent(ButtonEvent event) {
             if (event == BTN_SHORT) {
                 _state = CAL_RUNNING;
                 ledSetMode(LED_SOLID);
+#ifndef NATIVE
+                Serial.println("[CAL] Motor running — open blinds then short-press to save");
+#endif
             } else if (event == BTN_LONG) {
                 _state = CAL_IDLE;
                 ledSetMode(_calibrated ? LED_OFF : LED_SLOW_BLINK);
+#ifndef NATIVE
+                Serial.println("[CAL] Aborted (CAL_WAIT)");
+#endif
             }
             break;
 
         case CAL_RUNNING:
             if (event == BTN_SHORT) {
                 stepperStop();
-                saveSteps(stepperGetCount());
+                uint32_t steps = stepperGetCount();
+                saveSteps(steps);
                 _state = CAL_IDLE;
                 ledSetMode(LED_OFF);
+#ifndef NATIVE
+                Serial.print("[CAL] Saved total steps: ");
+                Serial.println(steps);
+#endif
             } else if (event == BTN_LONG) {
                 stepperStop();
                 _state = CAL_IDLE;
                 ledSetMode(_calibrated ? LED_OFF : LED_SLOW_BLINK);
+#ifndef NATIVE
+                Serial.println("[CAL] Aborted (CAL_RUNNING) — steps discarded");
+#endif
             }
             break;
     }

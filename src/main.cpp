@@ -5,6 +5,7 @@
 #include "calibration.h"
 
 void setup() {
+    Serial.begin(115200);
     stepperInit();
     buttonInit();
     ledInit();
