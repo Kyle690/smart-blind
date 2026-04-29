@@ -111,6 +111,26 @@ void calibrationUpdate() {
     }
 
     ledUpdate();
+
+#ifndef NATIVE
+    static uint32_t _lastStatus = 0;
+    uint32_t now = millis();
+    if (now - _lastStatus >= 500) {
+        _lastStatus = now;
+        const char* stateStr = (_state == CAL_IDLE)    ? "IDLE"
+                             : (_state == CAL_WAIT)    ? "CAL_WAIT"
+                                                       : "CAL_RUNNING";
+        Serial.print("[STATUS] state=");
+        Serial.print(stateStr);
+        Serial.print(" calibrated=");
+        Serial.print(_calibrated ? "yes" : "no");
+        if (_state == CAL_RUNNING) {
+            Serial.print(" steps=");
+            Serial.print(stepperGetCount());
+        }
+        Serial.println();
+    }
+#endif
 }
 
 CalState calibrationGetState() {
