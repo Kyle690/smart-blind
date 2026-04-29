@@ -6,6 +6,8 @@
 
 void setup() {
     Serial.begin(115200);
+    while (!Serial) {}
+    Serial.println("[BOOT] Smart blind online");
     stepperInit();
     buttonInit();
     ledInit();
