@@ -1,3 +1,4 @@
+// src/config.h
 #pragma once
 
 // Stepper coil pins (ULN2003 IN1–IN4)
@@ -18,5 +19,9 @@
 #define MOTOR_STEP_DELAY_MS  2
 
 // LED blink periods (ms)
-#define LED_SLOW_BLINK_MS  1000
-#define LED_FAST_BLINK_MS  200
+#define LED_SLOW_BLINK_MS    1000
+#define LED_FAST_BLINK_MS    200
+#define LED_MEDIUM_BLINK_MS  500
+
+// Calibration watchdog (5 minutes in ms)
+#define CAL_WATCHDOG_MS  300000
