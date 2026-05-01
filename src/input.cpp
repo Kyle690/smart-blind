@@ -20,11 +20,11 @@ Command parseSerialLine(const char* line) {
 }
 
 void inputUpdate() {
-    // Button
+    // Priority: button > serial. First event wins per cycle; pending command is never overwritten.
     buttonUpdate();
     ButtonEvent ev = buttonGetEvent();
-    if (ev == BTN_SHORT) { _command = CMD_SHORT; return; }
-    if (ev == BTN_LONG)  { _command = CMD_LONG;  return; }
+    if (ev == BTN_SHORT && _command == CMD_NONE) { _command = CMD_SHORT; return; }
+    if (ev == BTN_LONG  && _command == CMD_NONE) { _command = CMD_LONG;  return; }
 
     // Serial (hardware only)
 #ifndef NATIVE
@@ -32,7 +32,7 @@ void inputUpdate() {
         String line = Serial.readStringUntil('\n');
         line.trim();
         Command c = parseSerialLine(line.c_str());
-        if (c != CMD_NONE) _command = c;
+        if (c != CMD_NONE && _command == CMD_NONE) _command = c;
     }
 #endif
 }
