@@ -41,6 +41,12 @@ void stepperStep() {
     delay(MOTOR_STEP_DELAY_MS);
 }
 
+void stepperStepReverse() {
+    _stepIndex = (_stepIndex + 7) % 8;  // -1 mod 8, always positive
+    applyPattern(SEQUENCE[_stepIndex]);
+    delay(MOTOR_STEP_DELAY_MS);
+}
+
 void stepperStop() {
     applyPattern(0x00);
 }
@@ -61,4 +67,8 @@ int stepperSequenceLength() {
 uint8_t stepperSequencePattern(int index) {
     if (index < 0 || index >= 8) return 0;
     return SEQUENCE[index];
+}
+
+int stepperGetIndex() {
+    return _stepIndex;
 }
