@@ -41,6 +41,8 @@ void stepperStep() {
     delay(MOTOR_STEP_DELAY_MS);
 }
 
+// Does not increment _stepCount; that counter tracks calibration distance only.
+// The controller manages its own _stepsDone for run tracking.
 void stepperStepReverse() {
     _stepIndex = (_stepIndex + 7) % 8;  // -1 mod 8, always positive
     applyPattern(SEQUENCE[_stepIndex]);

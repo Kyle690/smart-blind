@@ -13,3 +13,4 @@ uint32_t stepperGetCount();
 int     stepperSequenceLength();
 uint8_t stepperSequencePattern(int index);
 int     stepperGetIndex();
+
