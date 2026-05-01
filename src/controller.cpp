@@ -1,7 +1,6 @@
 // src/controller.cpp
 #include "controller.h"
 #include "input.h"
-#include "button.h"
 #include "stepper.h"
 #include "led.h"
 #include "config.h"
@@ -331,7 +330,7 @@ void controllerTestReset() {
     _watchdogStart = 0;
     _lastStatus    = 0;
     stepperResetCount();
-    buttonInit();
+    inputInit();
 }
 
 void controllerTestSetTotalSteps(uint32_t steps) { _totalSteps = steps; }
