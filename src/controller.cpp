@@ -141,7 +141,7 @@ void controllerHandleCommand(Command cmd) {
         return;
     }
 
-    // Reset watchdog on any command while in calibration
+    // Reset watchdog on any non-status command while in calibration
     if (_mode == MODE_CALIBRATION) {
         _watchdogStart = millis();
     }
