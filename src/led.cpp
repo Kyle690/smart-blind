@@ -26,9 +26,11 @@ void ledSetMode(LedMode mode) {
 }
 
 void ledUpdate() {
-    if (_mode != LED_SLOW_BLINK && _mode != LED_FAST_BLINK) return;
+    if (_mode != LED_SLOW_BLINK && _mode != LED_MEDIUM_BLINK && _mode != LED_FAST_BLINK) return;
 
-    uint32_t period = (_mode == LED_SLOW_BLINK) ? LED_SLOW_BLINK_MS : LED_FAST_BLINK_MS;
+    uint32_t period = (_mode == LED_SLOW_BLINK)   ? LED_SLOW_BLINK_MS   :
+                      (_mode == LED_MEDIUM_BLINK)  ? LED_MEDIUM_BLINK_MS :
+                                                     LED_FAST_BLINK_MS;
     uint32_t now    = millis();
 
     if (now - _lastToggle >= period) {
