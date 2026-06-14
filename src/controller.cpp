@@ -200,7 +200,7 @@ void controllerHandleCommand(Command cmd) {
                         Serial.print("[CAL] Saved ");
                         Serial.print(_totalSteps);
                         Serial.println(" steps — position=OPEN");
-                        Serial.println("[CAL] Calibration complete — reset to exit or run to redo");
+                        Serial.println("[CAL] Calibration complete — press reset to exit");
                     }
                     break;
 
@@ -232,6 +232,8 @@ void controllerHandleCommand(Command cmd) {
                 ledSetMode(LED_MEDIUM_BLINK);
                 Serial.println("[RUN] Reversing to start");
             } else if (cmd == CMD_RESET) {
+                _stepsDone     = 0;
+                _returning     = false;
                 _mode          = MODE_CALIBRATION;
                 _calSub        = CAL_WAIT;
                 _watchdogStart = millis();
