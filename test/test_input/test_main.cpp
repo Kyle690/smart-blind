@@ -68,6 +68,28 @@ void test_command_consumed_after_get() {
     TEST_ASSERT_EQUAL(CMD_NONE, inputGetCommand());
 }
 
+void test_run_button_has_priority_over_reset_button() {
+    _mock_pin_states[RUN_BUTTON]   = LOW;
+    _mock_pin_states[RESET_BUTTON] = LOW;
+    _mock_millis = 0;
+    inputUpdate();
+    _mock_millis = DEBOUNCE_MS + 1;
+    inputUpdate();
+    _mock_millis += 100;
+    _mock_pin_states[RUN_BUTTON]   = HIGH;
+    _mock_pin_states[RESET_BUTTON] = HIGH;
+    inputUpdate();
+    TEST_ASSERT_EQUAL(CMD_RUN, inputGetCommand());
+}
+
+void test_pending_command_not_overwritten_by_second_press() {
+    simulateShortPress(RUN_BUTTON);
+    // CMD_RUN is now pending (not consumed yet)
+    // Reset button fires — should not overwrite
+    simulateShortPress(RESET_BUTTON);
+    TEST_ASSERT_EQUAL(CMD_RUN, inputGetCommand());
+}
+
 int main(int argc, char **argv) {
     UNITY_BEGIN();
     RUN_TEST(test_parse_run_returns_cmd_run);
@@ -78,5 +100,7 @@ int main(int argc, char **argv) {
     RUN_TEST(test_run_button_produces_cmd_run);
     RUN_TEST(test_reset_button_produces_cmd_reset);
     RUN_TEST(test_command_consumed_after_get);
+    RUN_TEST(test_run_button_has_priority_over_reset_button);
+    RUN_TEST(test_pending_command_not_overwritten_by_second_press);
     return UNITY_END();
 }
