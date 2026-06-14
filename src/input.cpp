@@ -5,10 +5,11 @@
 #include <Arduino.h>
 #include <string.h>
 
-static Command _command = CMD_NONE;
+static Command      _command = CMD_NONE;
+static ButtonHandle _runBtn;
 
 void inputInit() {
-    buttonInit();
+    buttonInit(&_runBtn, RUN_BUTTON);
     _command = CMD_NONE;
 }
 
@@ -21,10 +22,9 @@ Command parseSerialLine(const char* line) {
 
 void inputUpdate() {
     // Priority: button > serial. First event wins per cycle; pending command is never overwritten.
-    buttonUpdate();
-    ButtonEvent ev = buttonGetEvent();
+    buttonUpdate(&_runBtn);
+    ButtonEvent ev = buttonGetEvent(&_runBtn);
     if (ev == BTN_SHORT && _command == CMD_NONE) { _command = CMD_SHORT; return; }
-    if (ev == BTN_LONG  && _command == CMD_NONE) { _command = CMD_LONG;  return; }
 
     // Serial (hardware only)
 #ifndef NATIVE
