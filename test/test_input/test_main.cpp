@@ -4,25 +4,25 @@
 #include "../../src/config.h"
 #include "../../src/input.h"
 
-uint32_t _mock_millis    = 0;
-int      _mock_pin_state = HIGH;
+uint32_t _mock_millis        = 0;
+int      _mock_pin_states[32] = {};
 
 void setUp() {
-    _mock_millis    = 0;
-    _mock_pin_state = HIGH;
+    _mock_millis = 0;
+    for (int i = 0; i < 32; i++) _mock_pin_states[i] = HIGH;
     inputInit();
 }
 
 void tearDown() {}
 
-// --- parseSerialLine tests ---
+// --- parseSerialLine ---
 
-void test_parse_short_returns_cmd_short() {
-    TEST_ASSERT_EQUAL(CMD_SHORT, parseSerialLine("short"));
+void test_parse_run_returns_cmd_run() {
+    TEST_ASSERT_EQUAL(CMD_RUN, parseSerialLine("run"));
 }
 
-void test_parse_long_returns_cmd_long() {
-    TEST_ASSERT_EQUAL(CMD_LONG, parseSerialLine("long"));
+void test_parse_reset_returns_cmd_reset() {
+    TEST_ASSERT_EQUAL(CMD_RESET, parseSerialLine("reset"));
 }
 
 void test_parse_status_returns_cmd_status() {
@@ -37,59 +37,46 @@ void test_parse_empty_returns_cmd_none() {
     TEST_ASSERT_EQUAL(CMD_NONE, parseSerialLine(""));
 }
 
-// --- Button → Command mapping ---
+// --- Button → Command helpers ---
 
-void test_button_short_press_produces_cmd_short() {
-    _mock_pin_state = LOW;
-    _mock_millis    = 0;
+static void simulateShortPress(int pin) {
+    _mock_pin_states[pin] = LOW;
+    _mock_millis = 0;
     inputUpdate();
-
-    _mock_millis    = DEBOUNCE_MS + 1;
-    inputUpdate();
-
-    _mock_millis   += 100;
-    _mock_pin_state = HIGH;
-    inputUpdate();
-
-    TEST_ASSERT_EQUAL(CMD_SHORT, inputGetCommand());
-}
-
-void test_button_long_press_produces_cmd_long() {
-    _mock_pin_state = LOW;
-    _mock_millis    = 0;
-    inputUpdate();
-
     _mock_millis = DEBOUNCE_MS + 1;
     inputUpdate();
-
-    _mock_millis = DEBOUNCE_MS + LONG_PRESS_MS + 1;
+    _mock_millis += 100;
+    _mock_pin_states[pin] = HIGH;
     inputUpdate();
+}
 
-    TEST_ASSERT_EQUAL(CMD_LONG, inputGetCommand());
+// --- Tests ---
+
+void test_run_button_produces_cmd_run() {
+    simulateShortPress(RUN_BUTTON);
+    TEST_ASSERT_EQUAL(CMD_RUN, inputGetCommand());
+}
+
+void test_reset_button_produces_cmd_reset() {
+    simulateShortPress(RESET_BUTTON);
+    TEST_ASSERT_EQUAL(CMD_RESET, inputGetCommand());
 }
 
 void test_command_consumed_after_get() {
-    _mock_pin_state = LOW;
-    _mock_millis    = 0;
-    inputUpdate();
-    _mock_millis    = DEBOUNCE_MS + 1;
-    inputUpdate();
-    _mock_millis   += 100;
-    _mock_pin_state = HIGH;
-    inputUpdate();
+    simulateShortPress(RUN_BUTTON);
     inputGetCommand();
     TEST_ASSERT_EQUAL(CMD_NONE, inputGetCommand());
 }
 
 int main(int argc, char **argv) {
     UNITY_BEGIN();
-    RUN_TEST(test_parse_short_returns_cmd_short);
-    RUN_TEST(test_parse_long_returns_cmd_long);
+    RUN_TEST(test_parse_run_returns_cmd_run);
+    RUN_TEST(test_parse_reset_returns_cmd_reset);
     RUN_TEST(test_parse_status_returns_cmd_status);
     RUN_TEST(test_parse_unknown_returns_cmd_none);
     RUN_TEST(test_parse_empty_returns_cmd_none);
-    RUN_TEST(test_button_short_press_produces_cmd_short);
-    RUN_TEST(test_button_long_press_produces_cmd_long);
+    RUN_TEST(test_run_button_produces_cmd_run);
+    RUN_TEST(test_reset_button_produces_cmd_reset);
     RUN_TEST(test_command_consumed_after_get);
     return UNITY_END();
 }

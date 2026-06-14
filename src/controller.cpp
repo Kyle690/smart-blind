@@ -121,7 +121,7 @@ void controllerInit() {
         Serial.print("[BOOT] Total steps: ");
         Serial.println(_totalSteps);
     } else {
-        Serial.println("[BOOT] (long-press button to calibrate)");
+        Serial.println("[BOOT] (press reset button to calibrate)");
     }
     Serial.print("[BOOT] Position:    ");
     Serial.println(posStr());
@@ -147,14 +147,14 @@ void controllerHandleCommand(Command cmd) {
 
     switch (_mode) {
         case MODE_IDLE:
-            if (cmd == CMD_LONG) {
+            if (cmd == CMD_RESET) {
                 _mode          = MODE_CALIBRATION;
                 _calSub        = CAL_WAIT;
                 _watchdogStart = millis();
                 stepperResetCount();
                 ledSetMode(LED_FAST_BLINK);
                 Serial.println("[CAL] Entered calibration mode");
-            } else if (cmd == CMD_SHORT) {
+            } else if (cmd == CMD_RUN) {
                 if (_position == POS_UNKNOWN) {
                     Serial.println("[WARN] Cannot run — position unknown, calibrate first");
                 } else {
@@ -177,11 +177,11 @@ void controllerHandleCommand(Command cmd) {
         case MODE_CALIBRATION:
             switch (_calSub) {
                 case CAL_WAIT:
-                    if (cmd == CMD_SHORT) {
+                    if (cmd == CMD_RUN) {
                         _calSub = CAL_RUNNING;
                         ledSetMode(LED_SOLID);
                         Serial.println("[CAL] Motor started");
-                    } else if (cmd == CMD_LONG) {
+                    } else if (cmd == CMD_RESET) {
                         _mode = MODE_IDLE;
                         ledSetMode(_calibrated ? LED_OFF : LED_SLOW_BLINK);
                         Serial.println("[CAL] Aborted — returning to IDLE");
@@ -189,7 +189,7 @@ void controllerHandleCommand(Command cmd) {
                     break;
 
                 case CAL_RUNNING:
-                    if (cmd == CMD_SHORT) {
+                    if (cmd == CMD_RUN) {
                         stepperStop();
                         _totalSteps = stepperGetCount();
                         _calibrated = (_totalSteps > 0);
@@ -200,17 +200,17 @@ void controllerHandleCommand(Command cmd) {
                         Serial.print("[CAL] Saved ");
                         Serial.print(_totalSteps);
                         Serial.println(" steps — position=OPEN");
-                        Serial.println("[CAL] Calibration complete — long-press to exit or short-press to redo");
+                        Serial.println("[CAL] Calibration complete — reset to exit or run to redo");
                     }
                     break;
 
                 case CAL_DONE:
-                    if (cmd == CMD_SHORT) {
+                    if (cmd == CMD_RUN) {
                         _calSub = CAL_WAIT;
                         stepperResetCount();
                         ledSetMode(LED_FAST_BLINK);
                         Serial.println("[CAL] Restarting calibration");
-                    } else if (cmd == CMD_LONG) {
+                    } else if (cmd == CMD_RESET) {
                         _position = POS_OPEN;
                         _mode     = MODE_IDLE;
                         ledSetMode(_calibrated ? LED_OFF : LED_SLOW_BLINK);
@@ -221,7 +221,7 @@ void controllerHandleCommand(Command cmd) {
             break;
 
         case MODE_RUNNING:
-            if (cmd == CMD_SHORT) {
+            if (cmd == CMD_RUN) {
                 stepperStop();
                 _mode = MODE_PAUSED;
                 ledSetMode(LED_SLOW_BLINK);
@@ -231,7 +231,7 @@ void controllerHandleCommand(Command cmd) {
             break;
 
         case MODE_PAUSED:
-            if (cmd == CMD_SHORT) {
+            if (cmd == CMD_RUN) {
                 _returning = true;
                 _mode      = MODE_RUNNING;
                 ledSetMode(LED_MEDIUM_BLINK);

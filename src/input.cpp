@@ -5,34 +5,38 @@
 #include <Arduino.h>
 #include <string.h>
 
-static Command      _command = CMD_NONE;
+static Command      _command  = CMD_NONE;
 static ButtonHandle _runBtn;
+static ButtonHandle _resetBtn;
 
 void inputInit() {
-    buttonInit(&_runBtn, RUN_BUTTON);
+    buttonInit(&_runBtn,   RUN_BUTTON);
+    buttonInit(&_resetBtn, RESET_BUTTON);
     _command = CMD_NONE;
 }
 
 Command parseSerialLine(const char* line) {
-    if (strcmp(line, "short")  == 0) return CMD_SHORT;
-    if (strcmp(line, "long")   == 0) return CMD_LONG;
+    if (strcmp(line, "run")    == 0) return CMD_RUN;
+    if (strcmp(line, "reset")  == 0) return CMD_RESET;
     if (strcmp(line, "status") == 0) return CMD_STATUS;
     return CMD_NONE;
 }
 
 void inputUpdate() {
-    // Priority: button > serial. First event wins per cycle; pending command is never overwritten.
     buttonUpdate(&_runBtn);
-    ButtonEvent ev = buttonGetEvent(&_runBtn);
-    if (ev == BTN_SHORT && _command == CMD_NONE) { _command = CMD_SHORT; return; }
+    buttonUpdate(&_resetBtn);
 
-    // Serial (hardware only)
+    if (_command != CMD_NONE) return;
+
+    if (buttonGetEvent(&_runBtn)   == BTN_SHORT) { _command = CMD_RUN;   return; }
+    if (buttonGetEvent(&_resetBtn) == BTN_SHORT) { _command = CMD_RESET; return; }
+
 #ifndef NATIVE
     if (Serial.available()) {
         String line = Serial.readStringUntil('\n');
         line.trim();
         Command c = parseSerialLine(line.c_str());
-        if (c != CMD_NONE && _command == CMD_NONE) _command = c;
+        if (c != CMD_NONE) _command = c;
     }
 #endif
 }
