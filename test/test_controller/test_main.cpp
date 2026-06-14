@@ -72,14 +72,6 @@ void test_cmd_reset_in_cal_done_exits_to_idle_pos_open() {
     TEST_ASSERT_EQUAL(POS_OPEN,  controllerGetPosition());
 }
 
-void test_cmd_run_in_cal_done_restarts_to_cal_wait() {
-    controllerHandleCommand(CMD_RESET);
-    controllerHandleCommand(CMD_RUN);
-    controllerHandleCommand(CMD_RUN);   // → CAL_DONE
-    controllerHandleCommand(CMD_RUN);   // → CAL_WAIT (redo)
-    TEST_ASSERT_EQUAL(CAL_WAIT, controllerGetCalSubState());
-}
-
 // --- Running / Paused transitions ---
 
 void test_cmd_run_in_running_enters_paused() {
@@ -89,6 +81,26 @@ void test_cmd_run_in_running_enters_paused() {
     controllerHandleCommand(CMD_RUN);  // → RUNNING
     controllerHandleCommand(CMD_RUN);  // → PAUSED
     TEST_ASSERT_EQUAL(MODE_PAUSED, controllerGetMode());
+}
+
+void test_cmd_reset_in_running_is_ignored() {
+    controllerTestSetPosition(POS_CLOSED);
+    controllerTestSetTotalSteps(100);
+    controllerTestSetCalibrated(true);
+    controllerHandleCommand(CMD_RUN);    // → RUNNING
+    controllerHandleCommand(CMD_RESET);  // ignored
+    TEST_ASSERT_EQUAL(MODE_RUNNING, controllerGetMode());
+}
+
+void test_cmd_reset_in_paused_enters_calibration() {
+    controllerTestSetPosition(POS_CLOSED);
+    controllerTestSetTotalSteps(100);
+    controllerTestSetCalibrated(true);
+    controllerHandleCommand(CMD_RUN);    // → RUNNING
+    controllerHandleCommand(CMD_RUN);    // → PAUSED
+    controllerHandleCommand(CMD_RESET);  // → CALIBRATION / CAL_WAIT
+    TEST_ASSERT_EQUAL(MODE_CALIBRATION, controllerGetMode());
+    TEST_ASSERT_EQUAL(CAL_WAIT,         controllerGetCalSubState());
 }
 
 void test_cmd_run_in_paused_resumes_as_running() {
@@ -185,8 +197,9 @@ int main(int argc, char **argv) {
     RUN_TEST(test_cmd_reset_in_cal_wait_aborts_to_idle);
     RUN_TEST(test_cmd_run_in_cal_running_enters_cal_done);
     RUN_TEST(test_cmd_reset_in_cal_done_exits_to_idle_pos_open);
-    RUN_TEST(test_cmd_run_in_cal_done_restarts_to_cal_wait);
     RUN_TEST(test_cmd_run_in_running_enters_paused);
+    RUN_TEST(test_cmd_reset_in_running_is_ignored);
+    RUN_TEST(test_cmd_reset_in_paused_enters_calibration);
     RUN_TEST(test_cmd_run_in_paused_resumes_as_running);
     RUN_TEST(test_running_to_completion_flips_position_to_open);
     RUN_TEST(test_running_to_completion_flips_position_to_closed);

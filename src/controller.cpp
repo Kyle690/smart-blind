@@ -205,12 +205,7 @@ void controllerHandleCommand(Command cmd) {
                     break;
 
                 case CAL_DONE:
-                    if (cmd == CMD_RUN) {
-                        _calSub = CAL_WAIT;
-                        stepperResetCount();
-                        ledSetMode(LED_FAST_BLINK);
-                        Serial.println("[CAL] Restarting calibration");
-                    } else if (cmd == CMD_RESET) {
+                    if (cmd == CMD_RESET) {
                         _position = POS_OPEN;
                         _mode     = MODE_IDLE;
                         ledSetMode(_calibrated ? LED_OFF : LED_SLOW_BLINK);
@@ -236,6 +231,13 @@ void controllerHandleCommand(Command cmd) {
                 _mode      = MODE_RUNNING;
                 ledSetMode(LED_MEDIUM_BLINK);
                 Serial.println("[RUN] Reversing to start");
+            } else if (cmd == CMD_RESET) {
+                _mode          = MODE_CALIBRATION;
+                _calSub        = CAL_WAIT;
+                _watchdogStart = millis();
+                stepperResetCount();
+                ledSetMode(LED_FAST_BLINK);
+                Serial.println("[CAL] Entered calibration mode (from PAUSED)");
             }
             break;
     }
