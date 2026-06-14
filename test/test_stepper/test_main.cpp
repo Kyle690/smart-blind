@@ -5,8 +5,8 @@
 #include "../../src/stepper.h"
 
 // Satisfy extern declarations in Arduino.h
-uint32_t _mock_millis   = 0;
-int      _mock_pin_state = HIGH;
+uint32_t _mock_millis        = 0;
+int      _mock_pin_states[32] = {};
 
 void setUp()  { stepperResetCount(); }
 void tearDown() {}
