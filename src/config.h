@@ -8,12 +8,12 @@
 #define PIN_IN4  3
 
 // Button and LED
-#define PIN_BUTTON  5
-#define PIN_LED     6
+#define RUN_BUTTON  6
+#define PIN_LED     5
+#define RESET_BUTTON 7
 
 // Button timing
 #define DEBOUNCE_MS    50
-#define LONG_PRESS_MS  2000
 
 // Motor
 #define MOTOR_STEP_DELAY_MS  2

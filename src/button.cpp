@@ -8,7 +8,6 @@ enum _BtnState { BS_IDLE, BS_PRESSED };
 void buttonInit(ButtonHandle* btn, int pin) {
     btn->pin         = pin;
     btn->_state      = BS_IDLE;
-    btn->_pressStart = 0;
     btn->_lastChange = 0;
     btn->_lastRaw    = HIGH;
     btn->_event      = BTN_NONE;
@@ -29,16 +28,14 @@ void buttonUpdate(ButtonHandle* btn) {
     switch ((_BtnState)btn->_state) {
         case BS_IDLE:
             if (pressed && (now - btn->_lastChange >= DEBOUNCE_MS)) {
-                btn->_pressStart = now;
-                btn->_state      = BS_PRESSED;
+                btn->_state = BS_PRESSED;
             }
             break;
 
         case BS_PRESSED:
             if (!pressed) {
-                btn->_pressStart = 0;
-                btn->_event      = BTN_SHORT;
-                btn->_state      = BS_IDLE;
+                btn->_event = BTN_SHORT;
+                btn->_state = BS_IDLE;
             }
             break;
     }
