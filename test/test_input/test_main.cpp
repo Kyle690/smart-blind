@@ -85,9 +85,10 @@ void test_run_button_has_priority_over_reset_button() {
 void test_pending_command_not_overwritten_by_second_press() {
     simulateShortPress(RUN_BUTTON);
     // CMD_RUN is now pending (not consumed yet)
-    // Reset button fires — should not overwrite
+    // Reset button fires — should not overwrite, and should not ghost on next cycle
     simulateShortPress(RESET_BUTTON);
     TEST_ASSERT_EQUAL(CMD_RUN, inputGetCommand());
+    TEST_ASSERT_EQUAL(CMD_NONE, inputGetCommand());  // no ghost event
 }
 
 int main(int argc, char **argv) {

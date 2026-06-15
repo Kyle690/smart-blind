@@ -26,10 +26,13 @@ void inputUpdate() {
     buttonUpdate(&_runBtn);
     buttonUpdate(&_resetBtn);
 
+    ButtonEvent runEv   = buttonGetEvent(&_runBtn);
+    ButtonEvent resetEv = buttonGetEvent(&_resetBtn);
+
     if (_command != CMD_NONE) return;
 
-    if (buttonGetEvent(&_runBtn)   == BTN_SHORT) { _command = CMD_RUN;   return; }
-    if (buttonGetEvent(&_resetBtn) == BTN_SHORT) { _command = CMD_RESET; return; }
+    if (runEv   == BTN_SHORT) { _command = CMD_RUN;   return; }
+    if (resetEv == BTN_SHORT) { _command = CMD_RESET; return; }
 
 #ifndef NATIVE
     if (Serial.available()) {
