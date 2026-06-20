@@ -4,9 +4,11 @@
 #include <string.h>
 
 extern uint32_t _mock_millis;
+extern uint32_t _mock_micros;
 extern int      _mock_pin_states[32];
 
 inline uint32_t millis()                 { return _mock_millis; }
+inline uint32_t micros()                 { return _mock_micros; }
 inline void     delay(uint32_t)          {}
 inline void     digitalWrite(int, int)   {}
 inline int      digitalRead(int pin)     { return _mock_pin_states[pin]; }

@@ -3,8 +3,9 @@
 #include <stdint.h>
 
 void     stepperInit();
-void     stepperStep();
-void     stepperStepReverse();
+bool     stepperStep();
+bool     stepperStepReverse();
+void     stepperSetDelay(uint32_t us);
 void     stepperStop();
 void     stepperResetCount();
 uint32_t stepperGetCount();
@@ -13,4 +14,3 @@ uint32_t stepperGetCount();
 int     stepperSequenceLength();
 uint8_t stepperSequencePattern(int index);
 int     stepperGetIndex();
-

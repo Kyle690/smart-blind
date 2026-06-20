@@ -5,12 +5,14 @@
 #include "../../src/button.h"
 
 uint32_t _mock_millis        = 0;
+uint32_t _mock_micros        = 0;
 int      _mock_pin_states[32] = {};
 
 static ButtonHandle _btn;
 
 void setUp() {
     _mock_millis = 0;
+    _mock_micros = 0;
     for (int i = 0; i < 32; i++) _mock_pin_states[i] = HIGH;
     buttonInit(&_btn, RUN_BUTTON);
 }

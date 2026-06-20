@@ -16,8 +16,10 @@ static const uint8_t SEQUENCE[8] = {
     0b1001,  // step 7: IN4+IN1
 };
 
-static int      _stepIndex = 7;  // wraps to 0 on first stepperStep() call
-static uint32_t _stepCount = 0;
+static int      _stepIndex  = 7;
+static uint32_t _stepCount  = 0;
+static uint32_t _delayUs    = 0;
+static uint32_t _lastStepUs = 0;
 
 static void applyPattern(uint8_t pattern) {
     digitalWrite(PIN_IN1, (pattern >> 0) & 1);
@@ -34,19 +36,25 @@ void stepperInit() {
     stepperStop();
 }
 
-void stepperStep() {
-    _stepIndex = (_stepIndex + 1) % 8;
+bool stepperStep() {
+    if (micros() - _lastStepUs < _delayUs) return false;
+    _lastStepUs = micros();
+    _stepIndex  = (_stepIndex + 1) % 8;
     applyPattern(SEQUENCE[_stepIndex]);
     _stepCount++;
-    delay(MOTOR_STEP_DELAY_MS);
+    return true;
 }
 
-// Does not increment _stepCount; that counter tracks calibration distance only.
-// The controller manages its own _stepsDone for run tracking.
-void stepperStepReverse() {
-    _stepIndex = (_stepIndex + 7) % 8;  // -1 mod 8, always positive
+bool stepperStepReverse() {
+    if (micros() - _lastStepUs < _delayUs) return false;
+    _lastStepUs = micros();
+    _stepIndex  = (_stepIndex + 7) % 8;
     applyPattern(SEQUENCE[_stepIndex]);
-    delay(MOTOR_STEP_DELAY_MS);
+    return true;
+}
+
+void stepperSetDelay(uint32_t us) {
+    _delayUs = us;
 }
 
 void stepperStop() {
@@ -54,8 +62,10 @@ void stepperStop() {
 }
 
 void stepperResetCount() {
-    _stepCount = 0;
-    _stepIndex = 7;
+    _stepCount  = 0;
+    _stepIndex  = 7;
+    _lastStepUs = 0;
+    _delayUs    = 0;
 }
 
 uint32_t stepperGetCount() {
