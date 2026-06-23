@@ -37,8 +37,9 @@ void stepperInit() {
 }
 
 bool stepperStep() {
-    if (micros() - _lastStepUs < _delayUs) return false;
-    _lastStepUs = micros();
+    uint32_t now = micros();
+    if (now - _lastStepUs < _delayUs) return false;
+    _lastStepUs = now;
     _stepIndex  = (_stepIndex + 1) % 8;
     applyPattern(SEQUENCE[_stepIndex]);
     _stepCount++;
@@ -46,10 +47,12 @@ bool stepperStep() {
 }
 
 bool stepperStepReverse() {
-    if (micros() - _lastStepUs < _delayUs) return false;
-    _lastStepUs = micros();
+    uint32_t now = micros();
+    if (now - _lastStepUs < _delayUs) return false;
+    _lastStepUs = now;
     _stepIndex  = (_stepIndex + 7) % 8;
     applyPattern(SEQUENCE[_stepIndex]);
+    // _stepCount is intentionally not incremented — it tracks calibration distance (forward steps only)
     return true;
 }
 

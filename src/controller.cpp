@@ -247,26 +247,31 @@ void controllerHandleCommand(Command cmd) {
 
 // --- Motor tick ---
 static void tickMotor() {
+    bool stepped;
     if (!_returning) {
-        (_runDir == RUN_DIR_OPEN) ? stepperStep() : stepperStepReverse();
-        _stepsDone++;
-        if (_stepsDone >= _totalSteps) {
-            stepperStop();
-            _position = (_runDir == RUN_DIR_OPEN) ? POS_OPEN : POS_CLOSED;
-            saveToNVS();
-            _mode = MODE_IDLE;
-            ledSetMode(LED_OFF);
-            Serial.print("[RUN] Reached target — position=");
-            Serial.println(posStr());
+        stepped = (_runDir == RUN_DIR_OPEN) ? stepperStep() : stepperStepReverse();
+        if (stepped) {
+            _stepsDone++;
+            if (_stepsDone >= _totalSteps) {
+                stepperStop();
+                _position = (_runDir == RUN_DIR_OPEN) ? POS_OPEN : POS_CLOSED;
+                saveToNVS();
+                _mode = MODE_IDLE;
+                ledSetMode(LED_OFF);
+                Serial.print("[RUN] Reached target — position=");
+                Serial.println(posStr());
+            }
         }
     } else {
-        (_runDir == RUN_DIR_OPEN) ? stepperStepReverse() : stepperStep();
-        if (_stepsDone > 0) _stepsDone--;
-        if (_stepsDone == 0) {
-            stepperStop();
-            _mode = MODE_IDLE;
-            ledSetMode(_calibrated ? LED_OFF : LED_SLOW_BLINK);
-            Serial.println("[RUN] Returned to start");
+        stepped = (_runDir == RUN_DIR_OPEN) ? stepperStepReverse() : stepperStep();
+        if (stepped) {
+            if (_stepsDone > 0) _stepsDone--;
+            if (_stepsDone == 0) {
+                stepperStop();
+                _mode = MODE_IDLE;
+                ledSetMode(_calibrated ? LED_OFF : LED_SLOW_BLINK);
+                Serial.println("[RUN] Returned to start");
+            }
         }
     }
 }
