@@ -180,6 +180,9 @@ void controllerHandleCommand(Command cmd) {
                     if (cmd == CMD_RUN) {
                         _calSub = CAL_RUNNING;
                         ledSetMode(LED_SOLID);
+#ifndef NATIVE
+                        stepperSetDelay(MOTOR_STEP_MIN_DELAY_US);
+#endif
                         Serial.println("[CAL] Motor started");
                     } else if (cmd == CMD_RESET) {
                         _mode = MODE_IDLE;
@@ -245,8 +248,25 @@ void controllerHandleCommand(Command cmd) {
     }
 }
 
+// --- Step delay ramp ---
+#ifndef NATIVE
+static uint32_t computeStepDelay(uint32_t stepsDone, uint32_t totalSteps) {
+    const uint32_t ramp = MOTOR_RAMP_STEPS;
+    const uint32_t minD = MOTOR_STEP_MIN_DELAY_US;
+    const uint32_t maxD = MOTOR_STEP_MAX_DELAY_US;
+
+    if (totalSteps < 2 * ramp)          return maxD;
+    if (stepsDone < ramp)               return maxD - (maxD - minD) * stepsDone / ramp;
+    if (stepsDone >= totalSteps - ramp) return maxD - (maxD - minD) * (totalSteps - stepsDone) / ramp;
+    return minD;
+}
+#endif
+
 // --- Motor tick ---
 static void tickMotor() {
+#ifndef NATIVE
+    stepperSetDelay(computeStepDelay(_stepsDone, _totalSteps));
+#endif
     bool stepped;
     if (!_returning) {
         stepped = (_runDir == RUN_DIR_OPEN) ? stepperStep() : stepperStepReverse();
