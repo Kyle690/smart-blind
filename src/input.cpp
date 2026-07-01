@@ -31,8 +31,8 @@ void inputUpdate() {
 
     if (_command != CMD_NONE) return;
 
-    if (runEv   == BTN_SHORT) { _command = CMD_RUN;   return; }
-    if (resetEv == BTN_SHORT) { _command = CMD_RESET; return; }
+    if (runEv   == BTN_SHORT) { Serial.println("[BTN] RUN pressed");   _command = CMD_RUN;   return; }
+    if (resetEv == BTN_SHORT) { Serial.println("[BTN] RESET pressed"); _command = CMD_RESET; return; }
 
 #ifndef NATIVE
     if (Serial.available()) {
